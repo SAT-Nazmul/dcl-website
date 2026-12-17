@@ -26,4 +26,21 @@ class StoreEnquiryRequest extends FormRequest
             'service_slug' => ['nullable', 'string', Rule::exists('services', 'slug')->where('status', 'published')],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Enter your name.',
+            'name.min' => 'Enter your name.',
+            'phone.required' => 'Enter a phone number.',
+            'phone.min' => 'Enter a phone number.',
+            'email.required' => 'Enter a valid email address.',
+            'email.email' => 'Enter a valid email address.',
+            'message.required' => 'Write a short message, at least a sentence.',
+            'message.min' => 'Write a short message, at least a sentence.',
+        ];
+    }
 }

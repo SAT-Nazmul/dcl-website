@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePermission;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo('/admin/login');
         $middleware->redirectUsersTo('/admin');
         $middleware->alias([
-            'permission' => \App\Http\Middleware\EnsurePermission::class,
+            'permission' => EnsurePermission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -29,6 +30,18 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {
+            if ($request->is('enquiries') && $request->isMethod('post')) {
+                $message = 'Too many messages were sent. Wait a minute and try again.';
+
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => $message], 429);
+                }
+
+                return redirect()->back()
+                    ->withInput()
+                    ->with('form_error', $message);
+            }
+
             if (! $request->is('admin/login')) {
                 return null;
             }

@@ -8,7 +8,7 @@
     $sensitive = auth()->user()->hasPermission('clients.sensitive');
     $type = old('type', $client->type ?: 'individual');
   @endphp
-  <form class="client-form" method="post" action="{{ $isNew ? route('admin.clients.store') : route('admin.clients.update', $client) }}">
+  <form class="client-form" method="post" enctype="multipart/form-data" action="{{ $isNew ? route('admin.clients.store') : route('admin.clients.update', $client) }}">
     @csrf
     @unless ($isNew)
       @method('PUT')
@@ -26,7 +26,7 @@
       <div class="client-form-actions">
         <a class="admin-btn ghost" href="{{ route('admin.clients.index') }}">Cancel</a>
         @if (auth()->user()->hasPermission('clients.manage'))
-          <button class="admin-btn solid" type="submit">Save client</button>
+          <button class="admin-btn solid" type="submit"><x-check-icon /> Save client</button>
         @endif
       </div>
     </header>
@@ -104,6 +104,23 @@
       </div>
 
       <div>
+        @php
+          $removedImages = array_map('strval', old('remove_images', []));
+          $clientImages = $client->exists
+              ? $client->images
+                  ->reject(fn ($image) => in_array((string) $image->id, $removedImages, true))
+                  ->map(fn ($image) => [
+                      'id' => $image->id,
+                      'name' => $image->original_name ?: 'Image',
+                      'url' => \App\Models\Setting::publicUrl($image->path),
+                  ])->all()
+              : [];
+        @endphp
+        <div class="client-card">
+          <h2>Images</h2>
+          <p class="client-card-hint">JPEG, PNG, or WebP. You can add more than one.</p>
+          <x-image-uploader name="images" :multiple="true" :images="$clientImages" :error="$errors->first('images') ?: $errors->first('images.*')" />
+        </div>
         <div class="client-card">
           <h2>Status</h2>
           <p class="client-card-hint">Controls whether the client is active.</p>
@@ -123,6 +140,9 @@
         @if (auth()->user()->hasPermission('clients.manage'))
           <div class="client-card client-side-actions">
             <button class="admin-btn solid" type="submit">Save client</button>
+            @if ($isNew)
+              <button class="admin-btn ghost" type="submit" name="another" value="1">Save and add another</button>
+            @endif
             <a href="{{ route('admin.clients.index') }}">Cancel</a>
           </div>
         @endif

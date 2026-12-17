@@ -46,6 +46,7 @@ class EmailController extends Controller
             ->when($q !== '', fn ($query) => $query->where(function ($inner) use ($q) {
                 $inner->where('type', 'like', "%{$q}%")
                     ->orWhere('reference_no', 'like', "%{$q}%")
+                    ->orWhere('client_email', 'like', "%{$q}%")
                     ->orWhereHas('client', fn ($client) => $client->where('name', 'like', "%{$q}%"));
             }))
             ->orderBy('expiry_date')

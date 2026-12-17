@@ -10,11 +10,11 @@
       <header class="clients-head">
         <div>
           <h1>{{ $isNew ? 'Add expiry date' : 'Edit expiry date' }}</h1>
-          <p>The reminder uses the client email and a matching rule.</p>
+          <p>{{ $isNew ? 'Choose the client, then the licence or compliance item.' : 'The reminder uses the client email and a matching rule.' }}</p>
         </div>
         <div class="clients-actions">
           <a class="admin-btn ghost" href="{{ route('admin.email.items') }}">Back</a>
-          <button class="admin-btn solid" type="submit">Save</button>
+          <button class="admin-btn solid" type="submit">Save item</button>
         </div>
       </header>
       <section class="client-card">
@@ -22,7 +22,7 @@
         <div class="client-fields">
           <label class="client-field">Client
             <select name="client_id" required>
-              <option value="">Choose a client</option>
+              <option value="">Select a client</option>
               @foreach ($clients as $client)
                 <option value="{{ $client->id }}" @selected((string) old('client_id', $item->client_id) === (string) $client->id)>{{ $client->name }}</option>
               @endforeach

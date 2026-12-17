@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,7 +21,7 @@ class UserController extends Controller
         $users = User::query()
             ->with('role')
             ->when($q !== '', fn ($query) => $query->where(function ($inner) use ($q) {
-                $inner->where('name', 'like', "%{$q}%")->orWhere('email', 'like', "%{$q}%")->orWhere('phone', 'like', "%{$q}%");
+                $inner->where('name', 'like', "%{$q}%")->orWhere('email', 'like', "%{$q}%")->orWhere('phone', 'like', "%{$q}%")->orWhere('nid', 'like', "%{$q}%");
             }))
             ->when($role !== '', fn ($query) => $query->whereHas('role', fn ($inner) => $inner->where('slug', $role)))
             ->orderBy('name')
@@ -47,9 +48,10 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request, true);
-        User::query()->create($data);
+        $user = User::query()->create($data);
+        $this->syncImage($request, $user);
 
-        return redirect()->route('admin.users.index')->with('toast', $data['name'].' was saved');
+        return $this->saved($request, $user->name.' was saved');
     }
 
     public function edit(User $user): View
@@ -69,6 +71,7 @@ class UserController extends Controller
             $data['password'] = $password;
         }
         $user->update($data);
+        $this->syncImage($request, $user);
         if ($password !== '' && $request->user()->is($user)) {
             Auth::logout();
             $request->session()->invalidate();
@@ -96,7 +99,7 @@ class UserController extends Controller
      */
     private function validated(Request $request, bool $creating, ?User $user = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160', Rule::unique('users', 'email')->ignore($user?->id)],
             'phone' => ['nullable', 'string', 'max:40'],
@@ -104,6 +107,26 @@ class UserController extends Controller
             'address' => ['nullable', 'string', 'max:240'],
             'role_id' => ['required', 'exists:roles,id'],
             'password' => [$creating ? 'required' : 'nullable', 'string', 'min:8'],
-        ]);
+        ] + StoredImage::rules());
+        unset($data['image'], $data['remove_image']);
+
+        return $data;
+    }
+
+    private function syncImage(Request $request, User $user): void
+    {
+        $path = StoredImage::replace($user->image, $request->file('image'), 'users', $request->boolean('remove_image'));
+        if ($path !== $user->image) {
+            $user->update(['image' => $path]);
+        }
+    }
+
+    private function saved(Request $request, string $message): RedirectResponse
+    {
+        if ($request->boolean('another')) {
+            return redirect()->route('admin.users.create')->with('toast', $message);
+        }
+
+        return redirect()->route('admin.users.index')->with('toast', $message);
     }
 }

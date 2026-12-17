@@ -18,7 +18,7 @@ class ServiceController extends Controller
         $status = (string) $request->query('status', '');
         $services = Service::query()
             ->when($q !== '', fn ($query) => $query->where(function ($inner) use ($q) {
-                $inner->where('name', 'like', "%{$q}%")->orWhere('summary', 'like', "%{$q}%")->orWhere('group_name', 'like', "%{$q}%");
+                $inner->where('name', 'like', "%{$q}%")->orWhere('summary', 'like', "%{$q}%")->orWhere('group_name', 'like', "%{$q}%")->orWhere('slug', 'like', "%{$q}%");
             }))
             ->when(in_array($status, ['published', 'draft'], true), fn ($query) => $query->where('status', $status))
             ->orderBy('display_order')
@@ -39,7 +39,7 @@ class ServiceController extends Controller
     {
         $service = Service::query()->create($this->validated($request));
 
-        return redirect()->route('admin.services.index')->with('toast', $service->name.' was saved');
+        return $this->saved($request, $service->name.' was saved');
     }
 
     public function edit(Service $service): View
@@ -51,7 +51,7 @@ class ServiceController extends Controller
     {
         $service->update($this->validated($request, $service));
 
-        return redirect()->route('admin.services.index')->with('toast', $service->name.' was saved');
+        return $this->saved($request, $service->name.' was saved');
     }
 
     public function destroy(Service $service): RedirectResponse
@@ -84,5 +84,14 @@ class ServiceController extends Controller
         $data['display_order'] = (int) ($data['display_order'] ?? 0);
 
         return $data;
+    }
+
+    private function saved(Request $request, string $message): RedirectResponse
+    {
+        if ($request->boolean('another')) {
+            return redirect()->route('admin.services.create')->with('toast', $message);
+        }
+
+        return redirect()->route('admin.services.index')->with('toast', $message);
     }
 }

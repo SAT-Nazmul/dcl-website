@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Client;
+use App\Models\ClientImage;
 use App\Models\ClientImport;
 use App\Services\ClientImporter;
+use App\Support\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -77,17 +80,18 @@ class ClientController extends Controller
                 $client->update(['client_code' => 'C-'.str_pad((string) $client->id, 5, '0', STR_PAD_LEFT)]);
             }
             $this->syncContacts($client, $request);
+            $this->syncImages($request, $client);
 
             return $client;
         });
         AuditLog::record($request->user()->id, 'client.created', Client::class, $client->id, 'Created '.$client->client_code);
 
-        return redirect()->route('admin.clients.index')->with('toast', $client->name.' was saved');
+        return $this->saved($request, $client->name.' was saved');
     }
 
     public function edit(Client $client): View
     {
-        $client->load('contacts');
+        $client->load(['contacts', 'images']);
 
         return view('backend.clients.form', [
             'client' => $client,
@@ -107,9 +111,10 @@ class ClientController extends Controller
         }
         $client->save();
         $this->syncContacts($client, $request);
+        $this->syncImages($request, $client);
         AuditLog::record($request->user()->id, 'client.updated', Client::class, $client->id, 'Updated '.$client->client_code);
 
-        return redirect()->route('admin.clients.index')->with('toast', $client->name.' was saved');
+        return $this->saved($request, $client->name.' was saved');
     }
 
     public function destroy(Request $request, Client $client): RedirectResponse
@@ -170,6 +175,7 @@ class ClientController extends Controller
             'city' => ['nullable', 'string', 'max:80'],
             'address' => ['nullable', 'string', 'max:240'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            ...StoredImage::rules('images', true),
             'client_code' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9][A-Za-z0-9-]*$/', Rule::unique('clients', 'client_code')->ignore($client?->id)],
         ];
         if ($sensitive) {
@@ -180,12 +186,38 @@ class ClientController extends Controller
         }
 
         $data = $request->validate($rules);
-        unset($data['email'], $data['phone'], $data['client_code']);
+        unset($data['email'], $data['phone'], $data['client_code'], $data['images'], $data['remove_images']);
         if (! $sensitive && $client) {
             unset($data['tin'], $data['bin'], $data['company_registration'], $data['license_references']);
         }
 
         return $data;
+    }
+
+    private function syncImages(Request $request, Client $client): void
+    {
+        $remove = array_filter(array_map('intval', (array) $request->input('remove_images', [])));
+        if ($remove !== []) {
+            $client->images()->whereIn('id', $remove)->get()->each(function (ClientImage $image) {
+                Storage::disk('public')->delete($image->path);
+                $image->delete();
+            });
+        }
+        foreach ($request->file('images', []) as $file) {
+            $client->images()->create([
+                'path' => $file->store('clients', 'public'),
+                'original_name' => $file->getClientOriginalName(),
+            ]);
+        }
+    }
+
+    private function saved(Request $request, string $message): RedirectResponse
+    {
+        if ($request->boolean('another')) {
+            return redirect()->route('admin.clients.create')->with('toast', $message);
+        }
+
+        return redirect()->route('admin.clients.index')->with('toast', $message);
     }
 
     private function syncContacts(Client $client, Request $request): void

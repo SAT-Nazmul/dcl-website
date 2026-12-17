@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Banner;
 use App\Models\Setting;
 use App\Models\SocialLink;
+use App\Support\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -56,8 +57,11 @@ class SettingsController extends Controller
             'map_url' => ['required', 'url', 'max:300'],
             'office_hours' => ['nullable', 'string', 'max:160'],
             'footer_line' => ['required', 'string', 'max:240'],
-        ]);
-        $this->setting()->update($data);
+        ] + StoredImage::rules('logo'));
+        unset($data['logo'], $data['remove_logo']);
+        $setting = $this->setting();
+        $data['logo_path'] = StoredImage::replace($setting->logo_path, $request->file('logo'), 'settings', $request->boolean('remove_logo'));
+        $setting->update($data);
 
         return back()->with('toast', 'Office settings saved');
     }
@@ -74,8 +78,11 @@ class SettingsController extends Controller
             'seo_description' => ['required', 'string', 'max:300'],
             'home_title' => ['required', 'string', 'max:160'],
             'home_description' => ['required', 'string', 'max:300'],
-        ]);
-        $this->setting()->update($data);
+        ] + StoredImage::rules('share_image'));
+        unset($data['share_image'], $data['remove_share_image']);
+        $setting = $this->setting();
+        $data['share_image_path'] = StoredImage::replace($setting->share_image_path, $request->file('share_image'), 'settings', $request->boolean('remove_share_image'));
+        $setting->update($data);
 
         return back()->with('toast', 'SEO settings saved');
     }
@@ -121,10 +128,12 @@ class SettingsController extends Controller
             'secondary_label' => ['nullable', 'string', 'max:40'],
             'secondary_path' => ['nullable', 'string', 'max:160'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
-        ]);
+        ] + StoredImage::rules());
+        unset($data['image'], $data['remove_image']);
         $data['is_active'] = true;
         $data['sort_order'] = (int) ($data['sort_order'] ?? 1);
         $banner = Banner::query()->orderBy('sort_order')->orderBy('id')->first();
+        $data['image_path'] = StoredImage::replace($banner?->image_path, $request->file('image'), 'banners', $request->boolean('remove_image'));
         if ($banner) {
             $banner->update($data);
         } else {

@@ -1,7 +1,7 @@
 @extends('layouts.backend')
 @section('title', 'Home banner')
 @section('content')
-  <form class="client-form" method="post" action="{{ route('admin.settings.banner.update') }}">
+  <form class="client-form" method="post" enctype="multipart/form-data" action="{{ route('admin.settings.banner.update') }}">
     @csrf
     @method('PUT')
     @include('backend.partials.settings-head', ['title' => 'Home banner', 'intro' => 'The headline, text, and buttons on the left of the home hero.'])
@@ -17,6 +17,14 @@
         <label class="client-field">Secondary path<input name="secondary_path" value="{{ old('secondary_path', $banner->secondary_path) }}"></label>
         <label class="client-field">Order<input name="sort_order" type="number" min="0" value="{{ old('sort_order', $banner->sort_order ?? 1) }}"></label>
       </div>
+    </section>
+    <section class="client-card">
+      <h2>Image</h2>
+      <p class="client-card-hint">Optional. JPEG, PNG, or WebP, up to 4 MB.</p>
+      <x-image-uploader
+        :images="(! old('remove_image') && $banner->image_path) ? [['id' => 'current', 'name' => 'Current image', 'url' => \App\Models\Setting::publicUrl($banner->image_path)]] : []"
+        :error="$errors->first('image')"
+      />
     </section>
   </form>
 @endsection

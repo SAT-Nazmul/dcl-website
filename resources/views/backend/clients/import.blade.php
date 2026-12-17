@@ -22,18 +22,15 @@
 
     <form class="clients-panel import-panel" method="post" action="{{ route('admin.clients.import.store') }}" enctype="multipart/form-data">
       @csrf
-      <label class="client-field">CSV file
-        <input type="file" name="file" accept=".csv,text/csv" required>
-        @error('file')<small class="client-field-error">{{ $message }}</small>@enderror
-      </label>
+      <x-csv-upload :error="$errors->first('file')" />
       <div class="import-actions">
-        <button class="admin-btn solid" type="submit">Upload</button>
+        <button class="admin-btn solid" type="submit" disabled>Upload</button>
       </div>
     </form>
 
     @if ($result)
-      @foreach ([['Imported', $result['succeeded'] ?? [], 'success'], ['Not imported', $result['failures'] ?? [], 'failure']] as [$title, $rows, $kind])
-        <div class="clients-table-wrap">
+      @foreach ([['Imported', $result['succeeded'] ?? [], 'success', 'No clients were imported.'], ['Not imported', $result['failures'] ?? [], 'failure', 'No rows failed.']] as [$title, $rows, $kind, $empty])
+        <div class="clients-table-wrap" data-import-results data-page-size="25">
           <div class="import-summary">
             <h2>{{ $title }}</h2>
             <span>{{ count($rows) }}</span>
@@ -53,7 +50,7 @@
               </tr>
             </thead>
             <tbody>
-              @forelse ($rows as $row)
+              @foreach ($rows as $row)
                 <tr>
                   <td class="client-id">{{ $row['line'] ?? '—' }}</td>
                   <td>{{ $row['name'] ?: '—' }}</td>
@@ -61,11 +58,20 @@
                   <td class="client-contact">{{ $row['phone'] ?: '—' }}</td>
                   <td class="{{ $kind === 'success' ? 'import-client-id' : 'import-reason' }}">{{ $kind === 'success' ? ($row['client_code'] ?: '—') : ($row['reason'] ?: '—') }}</td>
                 </tr>
-              @empty
-                <tr><td colspan="5">{{ $kind === 'success' ? 'No clients were imported.' : 'No rows failed.' }}</td></tr>
-              @endforelse
+              @endforeach
             </tbody>
           </table>
+          @if (count($rows) === 0)
+            <p class="clients-empty">{{ $empty }}</p>
+          @else
+            <div class="clients-pager">
+              <span data-range></span>
+              <div class="pager-actions">
+                <button type="button" data-prev>Previous</button>
+                <button type="button" data-next>Next</button>
+              </div>
+            </div>
+          @endif
         </div>
       @endforeach
     @endif

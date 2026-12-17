@@ -16,7 +16,7 @@
       <div class="clients-search">
         <label class="clients-search-field">
           @include('backend.partials.search-icons', ['icon' => 'search'])
-          <input name="q" value="{{ $q }}" placeholder="Search client, type, or reference" aria-label="Search expiry items">
+          <input name="q" value="{{ $q }}" placeholder="Search client, type, reference, or email" aria-label="Search expiry items">
         </label>
         <button class="admin-btn solid" type="submit">Search</button>
       </div>

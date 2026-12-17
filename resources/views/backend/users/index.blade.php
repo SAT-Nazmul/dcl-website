@@ -20,7 +20,7 @@
       <div class="clients-search">
         <label class="clients-search-field">
           @include('backend.partials.search-icons', ['icon' => 'search'])
-          <input name="q" value="{{ $q }}" placeholder="Search name, email, or phone" aria-label="Search users" autocomplete="off">
+          <input name="q" value="{{ $q }}" placeholder="Search name, email, phone, or NID" aria-label="Search users" autocomplete="off">
         </label>
         <a class="admin-btn ghost" href="{{ route('admin.users.index') }}">Clear</a>
         <button class="admin-btn solid" type="submit">Search</button>

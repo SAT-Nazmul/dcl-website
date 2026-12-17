@@ -35,43 +35,43 @@
               Dashboard
             </a>
             @if ($can('clients.view'))
-              <a href="/admin/clients" @class(['active' => request()->is('admin/clients*')])>
+              <a href="{{ route('admin.clients.index') }}" @class(['active' => request()->routeIs('admin.clients.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'clients'])
                 Clients
               </a>
             @endif
             @if ($can('enquiries.view'))
-              <a href="/admin/enquiries" @class(['active' => request()->is('admin/enquiries*')])>
+              <a href="{{ route('admin.enquiries.index') }}" @class(['active' => request()->routeIs('admin.enquiries.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'enquiries'])
                 Enquiries
               </a>
             @endif
             @if ($can('reminders.view'))
-              <a href="/admin/email" @class(['active' => request()->is('admin/email*')])>
+              <a href="{{ route('admin.email.upcoming') }}" @class(['active' => request()->routeIs('admin.email.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'email'])
                 Email
               </a>
             @endif
             @if ($can('services.manage'))
-              <a href="/admin/services" @class(['active' => request()->is('admin/services*')])>
+              <a href="{{ route('admin.services.index') }}" @class(['active' => request()->routeIs('admin.services.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'services'])
                 Services
               </a>
             @endif
             @if ($can('blogs.manage'))
-              <a href="/admin/blog" @class(['active' => request()->is('admin/blog*')])>
+              <a href="{{ route('admin.blog.index') }}" @class(['active' => request()->routeIs('admin.blog.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'blog'])
                 Blog
               </a>
             @endif
             @if ($can('users.manage'))
-              <a href="/admin/users" @class(['active' => request()->is('admin/users*')])>
+              <a href="{{ route('admin.users.index') }}" @class(['active' => request()->routeIs('admin.users.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'staff'])
                 Users
               </a>
             @endif
             @if ($can('settings.manage'))
-              <a href="/admin/settings" @class(['active' => request()->is('admin/settings*')])>
+              <a href="{{ route('admin.settings.index') }}" @class(['active' => request()->routeIs('admin.settings.*')])>
                 @include('backend.partials.nav-icon', ['name' => 'settings'])
                 Settings
               </a>

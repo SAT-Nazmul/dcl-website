@@ -59,7 +59,6 @@
       <table class="clients-table">
         <thead>
           <tr>
-            <th class="col-id">ID</th>
             <th class="col-name">Name</th>
             <th class="col-address">Address</th>
             <th class="col-email">Email</th>
@@ -79,7 +78,6 @@
               $address = trim((string) $client->address) !== '' ? $client->address : collect([$client->city, $client->country])->filter()->join(', ');
             @endphp
             <tr>
-              <td class="client-id col-id" data-label="ID">{{ $client->client_code }}</td>
               <td class="col-name" data-label="Name">
                 <div class="client-person">
                   <span class="client-avatar" style="{{ \App\Support\AdminLook::toneStyle($client->name) }}">{{ \App\Support\AdminLook::initials($client->name) }}</span>
@@ -95,6 +93,7 @@
                 <div class="row-actions">
                   <a class="row-btn" href="{{ route('admin.clients.edit', $client) }}">{{ $canManage ? 'Edit' : 'View' }}</a>
                   @if ($canManage)
+                    <a class="row-btn" href="{{ route('admin.clients.email', $client) }}">Send email</a>
                     <a class="row-btn danger" href="{{ route('admin.clients.index', array_merge(request()->query(), ['delete' => $client->id])) }}">Delete</a>
                   @endif
                 </div>

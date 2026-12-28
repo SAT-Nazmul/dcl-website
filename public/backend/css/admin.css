@@ -530,23 +530,19 @@ a.filter-chip {
   padding-right: 1.75rem;
 }
 
-.clients-page .clients-table .col-id {
-  width: 11%;
-}
-
 .clients-page .clients-table .col-name {
   width: 18%;
   min-width: 0;
 }
 
 .clients-page .clients-table .col-address {
-  width: 12%;
+  width: 13%;
   min-width: 0;
   max-width: none;
 }
 
 .clients-page .clients-table .col-email {
-  width: 12%;
+  width: 15%;
 }
 
 .clients-page .clients-table .col-phone {
@@ -554,15 +550,25 @@ a.filter-chip {
 }
 
 .clients-page .clients-table .col-type {
-  width: 11%;
-}
-
-.clients-page .clients-table .col-status {
   width: 8%;
 }
 
+.clients-page .clients-table .col-status {
+  width: 7%;
+}
+
 .clients-page .clients-table .col-actions {
-  width: 17%;
+  width: 28%;
+}
+
+.clients-page .clients-table th.col-actions,
+.clients-page .clients-table td.col-actions {
+  text-align: center;
+}
+
+.clients-page .row-actions {
+  justify-content: center;
+  flex-wrap: nowrap;
 }
 
 .clients-page .row-btn {

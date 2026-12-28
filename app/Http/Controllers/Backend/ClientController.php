@@ -12,10 +12,12 @@ use App\Support\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class ClientController extends Controller
 {
@@ -115,6 +117,44 @@ class ClientController extends Controller
         AuditLog::record($request->user()->id, 'client.updated', Client::class, $client->id, 'Updated '.$client->client_code);
 
         return $this->saved($request, $client->name.' was saved');
+    }
+
+    public function emailForm(Client $client): View
+    {
+        $client->load('contacts');
+
+        return view('backend.clients.email', [
+            'client' => $client,
+            'email' => $this->contact($client, 'email'),
+        ]);
+    }
+
+    public function sendEmail(Request $request, Client $client): RedirectResponse
+    {
+        $client->load('contacts');
+        $email = $this->contact($client, 'email');
+        if ($email === '') {
+            return redirect()->route('admin.clients.email', $client)->with('toast', 'This client has no email address.');
+        }
+
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:180'],
+            'body' => ['required', 'string', 'max:5000'],
+        ]);
+
+        try {
+            Mail::raw($data['body'], function ($message) use ($email, $data) {
+                $message->to($email)->subject($data['subject']);
+            });
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()->route('admin.clients.email', $client)->withInput()->with('toast', 'The email could not be sent.');
+        }
+
+        AuditLog::record($request->user()->id, 'client.emailed', Client::class, $client->id, 'Emailed '.$client->name);
+
+        return redirect()->route('admin.clients.index')->with('toast', 'Email sent to '.$client->name);
     }
 
     public function destroy(Request $request, Client $client): RedirectResponse

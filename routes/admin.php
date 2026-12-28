@@ -30,6 +30,8 @@ Route::prefix('admin')->group(function () {
         Route::get('/clients/template', [ClientController::class, 'template'])->middleware('permission:clients.import')->name('admin.clients.template');
         Route::get('/clients/new', [ClientController::class, 'create'])->middleware('permission:clients.manage')->name('admin.clients.create');
         Route::post('/clients', [ClientController::class, 'store'])->middleware('permission:clients.manage')->name('admin.clients.store');
+        Route::get('/clients/{client}/email', [ClientController::class, 'emailForm'])->middleware('permission:clients.manage')->name('admin.clients.email');
+        Route::post('/clients/{client}/email', [ClientController::class, 'sendEmail'])->middleware('permission:clients.manage')->name('admin.clients.email.send');
         Route::get('/clients/{client}', [ClientController::class, 'edit'])->name('admin.clients.edit');
         Route::put('/clients/{client}', [ClientController::class, 'update'])->middleware('permission:clients.manage')->name('admin.clients.update');
         Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->middleware('permission:clients.manage')->name('admin.clients.destroy');

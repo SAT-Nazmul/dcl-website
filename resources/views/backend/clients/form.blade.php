@@ -41,14 +41,14 @@
           <h2>Client type</h2>
           <p class="client-card-hint">Choose who this client is.</p>
           <div class="type-choices">
-            <label @class(['type-choice', 'is-on' => $type === 'individual'])>
+            <label class="type-choice">
               <input type="radio" name="type" value="individual" @checked($type === 'individual')>
               <span class="type-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"></circle><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5"></path></svg>
               </span>
               <span><strong>Individual</strong><small>A single person</small></span>
             </label>
-            <label @class(['type-choice', 'is-on' => $type === 'company'])>
+            <label class="type-choice">
               <input type="radio" name="type" value="company" @checked($type === 'company')>
               <span class="type-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V6.5A1.5 1.5 0 0 1 5.5 5H11v15"></path><path d="M11 20V9h6.5A1.5 1.5 0 0 1 19 10.5V20"></path><path d="M3 20h18M7 9h2M7 13h2M14 13h2M14 16h2"></path></svg>
@@ -92,10 +92,8 @@
             <div class="client-fields">
               <label class="client-field">TIN<input name="tin" value="{{ old('tin', $client->tin) }}" placeholder="Tax identification number"></label>
               <label class="client-field">BIN<input name="bin" value="{{ old('bin', $client->bin) }}" placeholder="Business identification number"></label>
-              @if ($type === 'company')
-                <label class="client-field">Company registration number<input name="company_registration" value="{{ old('company_registration', $client->company_registration) }}" placeholder="RJSC registration number"></label>
-                <label class="client-field is-wide">Other registration details<textarea name="license_references" rows="3" placeholder="Trade licence, VAT, or other registration references">{{ old('license_references', $client->license_references) }}</textarea></label>
-              @endif
+              <label class="client-field company-only">Company registration number<input name="company_registration" value="{{ old('company_registration', $client->company_registration) }}" placeholder="RJSC registration number"></label>
+              <label class="client-field is-wide company-only">Other registration details<textarea name="license_references" rows="3" placeholder="Trade licence, VAT, or other registration references">{{ old('license_references', $client->license_references) }}</textarea></label>
             </div>
           @else
             <p class="client-card-hint">TIN, BIN, and registration numbers are hidden for this role.</p>

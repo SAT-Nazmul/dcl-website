@@ -241,6 +241,38 @@
   font: inherit;
 }
 
+.admin-login .password-field {
+  position: relative;
+  display: block;
+}
+
+.admin-login .password-field input {
+  padding-right: 2.7rem;
+}
+
+.admin-login .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.admin-login .password-toggle:hover,
+.admin-login .password-toggle:focus-visible {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
 .admin-services {
   display: grid;
   gap: 0.35rem;

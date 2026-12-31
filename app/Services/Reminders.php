@@ -8,6 +8,7 @@ use App\Models\EmailTemplate;
 use App\Models\ReminderEmail;
 use App\Models\ReminderRule;
 use App\Models\User;
+use App\Support\RichText;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -29,9 +30,14 @@ class Reminders
      */
     public function fill(EmailTemplate $template, array $values): array
     {
+        $bodyValues = $values;
+        if (RichText::looksLikeHtml($template->body)) {
+            $bodyValues = array_map(fn (string $value): string => e($value), $values);
+        }
+
         return [
             'subject' => $this->replace($template->subject, $values),
-            'body' => $this->replace($template->body, $values),
+            'body' => $this->replace($template->body, $bodyValues),
         ];
     }
 
@@ -316,7 +322,7 @@ class Reminders
     private function transmit(string $recipient, string $subject, string $body): bool
     {
         try {
-            Mail::raw($body, function ($message) use ($recipient, $subject) {
+            Mail::html(RichText::html($body), function ($message) use ($recipient, $subject) {
                 $message->to($recipient)->subject($subject);
             });
 

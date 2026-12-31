@@ -10,6 +10,7 @@ use App\Models\ReminderEmail;
 use App\Models\ReminderRule;
 use App\Models\User;
 use App\Services\Reminders;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -140,6 +141,7 @@ class EmailController extends Controller
 
     public function storeTemplate(Request $request): RedirectResponse
     {
+        $request->merge(['body' => RichText::incoming($request->input('body'))]);
         EmailTemplate::query()->create($request->validate([
             'name' => ['required', 'string', 'max:120'],
             'subject' => ['required', 'string', 'max:180'],
@@ -156,6 +158,7 @@ class EmailController extends Controller
 
     public function updateTemplate(Request $request, EmailTemplate $template): RedirectResponse
     {
+        $request->merge(['body' => RichText::incoming($request->input('body'))]);
         $template->update($request->validate([
             'name' => ['required', 'string', 'max:120'],
             'subject' => ['required', 'string', 'max:180'],

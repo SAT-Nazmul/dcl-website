@@ -28,7 +28,10 @@
             <label class="client-field">Name *<input name="name" value="{{ old('name', $service->name) }}" placeholder="e.g. VAT Registration" required>@error('name')<small class="client-field-error">{{ $message }}</small>@enderror</label>
             <label class="client-field">Slug<input name="slug" value="{{ old('slug', $service->slug) }}" placeholder="vat-registration"><small>Leave blank to generate from the name.</small>@error('slug')<small class="client-field-error">{{ $message }}</small>@enderror</label>
             <label class="client-field is-wide">Summary *<input name="summary" value="{{ old('summary', $service->summary) }}" placeholder="One short line for cards and search" maxlength="240" required>@error('summary')<small class="client-field-error">{{ $message }}</small>@enderror</label>
-            <label class="client-field is-wide">Description *<textarea name="body" rows="8" placeholder="The full description for the service page" required>{{ old('body', $service->body) }}</textarea>@error('body')<small class="client-field-error">{{ $message }}</small>@enderror</label>
+            <div class="client-field is-wide">Description *
+              <x-rich-editor name="body" :value="old('body', $service->body)" placeholder="The full description for the service page" />
+              @error('body')<small class="client-field-error">{{ $message }}</small>@enderror
+            </div>
           </div>
         </div>
         <div class="client-card">

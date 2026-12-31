@@ -18,7 +18,10 @@
         <div class="client-fields">
           <label class="client-field">Name *<input name="name" value="{{ old('name', $template->name) }}" required></label>
           <label class="client-field is-wide">Subject *<input name="subject" value="{{ old('subject', $template->subject) }}" required></label>
-          <label class="client-field is-wide">Body *<textarea name="body" rows="10" required>{{ old('body', $template->body) }}</textarea></label>
+          <div class="client-field is-wide">Body *
+            <x-rich-editor name="body" :value="old('body', $template->body)" placeholder="Write the email" />
+            @error('body')<small class="client-field-error">{{ $message }}</small>@enderror
+          </div>
         </div>
       </section>
     </form>

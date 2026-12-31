@@ -35,7 +35,7 @@
       <section class="section">
         <div class="wrap prose-layout">
           <article class="prose card-panel">
-            <p>{{ $service['body'] }}</p>
+            <div class="rich-text">{!! \App\Support\RichText::html($service['body']) !!}</div>
             <a class="button" href="{{ route('consultation', ['service' => $service['slug']]) }}">Ask about this service</a>
           </article>
           <aside class="side-note">

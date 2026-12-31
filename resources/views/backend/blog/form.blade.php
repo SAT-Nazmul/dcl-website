@@ -33,7 +33,10 @@
             <label class="client-field">Title *<input name="title" value="{{ old('title', $blog->title) }}" placeholder="Article title" required>@error('title')<small class="client-field-error">{{ $message }}</small>@enderror</label>
             <label class="client-field">Slug<input name="slug" value="{{ old('slug', $blog->slug) }}" placeholder="article-title"><small>Leave blank to generate from the title.</small>@error('slug')<small class="client-field-error">{{ $message }}</small>@enderror</label>
             <label class="client-field is-wide">Excerpt *<input name="excerpt" value="{{ old('excerpt', $blog->excerpt) }}" placeholder="One short line for cards and search" maxlength="300" required>@error('excerpt')<small class="client-field-error">{{ $message }}</small>@enderror</label>
-            <label class="client-field is-wide">Body *<textarea name="body" rows="8" placeholder="The full article" required>{{ old('body', $blog->body) }}</textarea>@error('body')<small class="client-field-error">{{ $message }}</small>@enderror</label>
+            <div class="client-field is-wide">Body *
+              <x-rich-editor name="body" :value="old('body', $blog->body)" placeholder="The full article" />
+              @error('body')<small class="client-field-error">{{ $message }}</small>@enderror
+            </div>
           </div>
         </div>
         <div class="client-card">

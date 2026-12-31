@@ -35,7 +35,7 @@
           @if ($article['image_url'])
             <img class="record-image" src="{{ $article['image_url'] }}" alt="">
           @endif
-          <p>{{ $article['body'] }}</p>
+          <div class="rich-text">{!! \App\Support\RichText::html($article['body']) !!}</div>
           @if ($article['source_url'])
             <p>
               <a href="{{ $article['source_url'] }}" target="_blank" rel="noreferrer">

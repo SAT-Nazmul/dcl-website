@@ -273,6 +273,53 @@
   background: #f1f5f9;
 }
 
+.rich-editor {
+  overflow: hidden;
+  border: 1px solid #e6ebf2;
+  border-radius: 12px;
+  background: white;
+  color: #0f172a;
+  font-weight: 500;
+}
+
+.rich-editor .ql-toolbar.ql-snow {
+  border: 0;
+  border-bottom: 1px solid #e6ebf2;
+  background: #f8fafc;
+}
+
+.rich-editor .ql-container.ql-snow {
+  height: auto;
+  border: 0;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.rich-editor .ql-editor {
+  height: auto;
+  min-height: 12rem;
+  font-weight: 500;
+}
+
+.rich-editor .ql-editor.ql-blank::before {
+  color: #94a3b8;
+  font-style: normal;
+}
+
+.rich-text p,
+.rich-text ul,
+.rich-text ol,
+.rich-text h2,
+.rich-text h3,
+.rich-text blockquote {
+  margin: 0 0 0.75rem;
+}
+
+.rich-text ul,
+.rich-text ol {
+  padding-left: 1.2rem;
+}
+
 .admin-services {
   display: grid;
   gap: 0.35rem;

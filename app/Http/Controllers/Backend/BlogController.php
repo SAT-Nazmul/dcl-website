@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\BlogCategory;
+use App\Support\RichText;
 use App\Support\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -87,6 +88,7 @@ class BlogController extends Controller
      */
     private function validated(Request $request, ?Blog $blog = null): array
     {
+        $request->merge(['body' => RichText::incoming($request->input('body'))]);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'slug' => ['nullable', 'string', 'max:180', Rule::unique('blogs', 'slug')->ignore($blog?->id)],

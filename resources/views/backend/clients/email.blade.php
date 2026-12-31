@@ -40,10 +40,10 @@
             <input name="subject" value="{{ old('subject') }}" placeholder="Subject" required>
             @error('subject')<small class="client-field-error">{{ $message }}</small>@enderror
           </label>
-          <label class="client-field is-wide">Message *
-            <textarea name="body" rows="8" placeholder="Write the email" required>{{ old('body') }}</textarea>
+          <div class="client-field is-wide">Message *
+            <x-rich-editor name="body" :value="old('body')" placeholder="Write the email" />
             @error('body')<small class="client-field-error">{{ $message }}</small>@enderror
-          </label>
+          </div>
         @endif
       </div>
     </section>

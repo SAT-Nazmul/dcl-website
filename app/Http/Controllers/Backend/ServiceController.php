@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Service;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -67,11 +68,12 @@ class ServiceController extends Controller
      */
     private function validated(Request $request, ?Service $service = null): array
     {
+        $request->merge(['body' => RichText::incoming($request->input('body'))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'slug' => ['nullable', 'string', 'max:160', Rule::unique('services', 'slug')->ignore($service?->id)],
             'summary' => ['required', 'string', 'max:240'],
-            'body' => ['required', 'string', 'max:5000'],
+            'body' => ['required', 'string', 'max:20000'],
             'group_name' => ['required', 'string', 'max:160'],
             'group_summary' => ['required', 'string', 'max:240'],
             'status' => ['required', Rule::in(['draft', 'published'])],

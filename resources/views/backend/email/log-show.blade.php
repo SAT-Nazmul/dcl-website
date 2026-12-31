@@ -19,7 +19,7 @@
         @if ($email['error'])
           <div><dt>Error</dt><dd>{{ $email['error'] }}</dd></div>
         @endif
-        <div><dt>Message</dt><dd style="white-space: pre-wrap">{{ $email['body'] }}</dd></div>
+        <div><dt>Message</dt><dd class="rich-text">{!! \App\Support\RichText::html($email['body']) !!}</dd></div>
       </dl>
     </section>
   </section>

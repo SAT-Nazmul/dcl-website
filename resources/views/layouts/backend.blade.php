@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/vendor/bootstrap/bootstrap.min.css">
     <link rel="stylesheet" href="/frontend/css/app.css">
     <link rel="stylesheet" href="/backend/css/admin.css">
+    @stack('styles')
   </head>
   <body>
     @if ($showNav ?? true)
@@ -95,5 +96,6 @@
     @else
       @yield('content')
     @endif
+    @stack('scripts')
   </body>
 </html>

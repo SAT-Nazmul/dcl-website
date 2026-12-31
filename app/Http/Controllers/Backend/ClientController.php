@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\ClientImage;
 use App\Models\ClientImport;
 use App\Services\ClientImporter;
+use App\Support\RichText;
 use App\Support\StoredImage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -137,13 +138,15 @@ class ClientController extends Controller
             return redirect()->route('admin.clients.email', $client)->with('toast', 'This client has no email address.');
         }
 
+        $request->merge(['body' => RichText::incoming($request->input('body'))]);
         $data = $request->validate([
             'subject' => ['required', 'string', 'max:180'],
-            'body' => ['required', 'string', 'max:5000'],
+            'body' => ['required', 'string', 'max:20000'],
         ]);
 
         try {
-            Mail::raw($data['body'], function ($message) use ($email, $data) {
+            $html = RichText::html($data['body']);
+            Mail::html($html, function ($message) use ($email, $data) {
                 $message->to($email)->subject($data['subject']);
             });
         } catch (Throwable $exception) {
